@@ -1,0 +1,113 @@
+package dev.ahmed.nanoerp.model;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import jakarta.persistence.Entity;
+import jakarta.persistence.ForeignKey;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "orders")
+public class Order {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+    @ManyToOne
+    @JoinColumn(name = "buyer_id", foreignKey = @ForeignKey(name="BUYER_OREDER_FK"))
+    private User buyer;
+    @ManyToOne
+    @JoinColumn(name = "seller_id", foreignKey = @ForeignKey(name="SELLER_OREDER_FK"))
+    private User seller;
+    @ManyToOne
+    @JoinColumn(name = "store_id", foreignKey = @ForeignKey(name="STORE_ORDER_FK"))
+    private Store store;
+    @OneToMany(mappedBy = "order")
+    private List<CartItems> orderiItems;
+    private BigDecimal totalAmount;
+    private Instant createdAt;
+    private Instant updatedAt;
+
+        @PrePersist
+        public void createdAt(){
+         createdAt = Instant.now();
+            updatedAt = createdAt;  
+        }
+
+        @PreUpdate
+            public void updatedAt(){
+            updatedAt =Instant.now();
+        }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public User getBuyer() {
+        return buyer;
+    }
+
+    public void setBuyer(User buyer) {
+        this.buyer = buyer;
+    }
+
+    public User getSeller() {
+        return seller;
+    }
+
+    public void setSeller(User seller) {
+        this.seller = seller;
+    }
+
+    public Store getStore() {
+        return store;
+    }
+
+    public void setStore(Store store) {
+        this.store = store;
+    }
+
+    public List<CartItems> getOrderiItems() {
+        return orderiItems;
+    }
+
+    public void setOrderiItems(List<CartItems> orderiItems) {
+        this.orderiItems = orderiItems;
+    }
+
+    public BigDecimal getTotalAmount() {
+        return totalAmount;
+    }
+
+    public void setTotalAmount(BigDecimal totalAmount) {
+        this.totalAmount = totalAmount;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(Instant updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+}

@@ -1,0 +1,100 @@
+### Test ChatterCart API Endpoints
+### Step 1: Register a new user
+POST http://localhost:8080/Auth/Register
+Content-Type: application/json
+
+{
+    "fullName": "Test User",
+    "email": "testuser@example.com",
+    "password": "testpass123",
+    "birthdate": "1990-01-01",
+    "role": "SELLER",
+    "gender": "MALE"
+}
+
+### Step 2: Login with the user (copy accessToken from response)
+POST http://localhost:8080/Auth/Login
+Content-Type: application/json
+
+{
+    "email": "testuser@example.com",
+    "password": "testpass123"
+}
+
+###
+
+# Test Login endpoint
+POST http://localhost:8080/Auth/Login
+Content-Type: application/json
+
+{
+    "email": "test@example.com",
+    "password": "testpass123"
+}
+
+###
+
+# Test Refresh Token endpoint (Replace with actual refresh token)
+POST http://localhost:8080/Auth/refresh
+Content-Type: application/json
+
+{
+    "refreshToken": "your-refresh-token-here"
+}
+
+###
+
+### Step 3: Create a Store (Replace YOUR_ACCESS_TOKEN_HERE with token from login)
+POST http://localhost:8080/api/store/create
+Content-Type: application/json
+Authorization: Bearer {{ACCESS_TOKEN}}
+
+{
+    "name": "My Electronics Store",
+    "category": "ELECTRONICS",
+    "address": "123 Test Street",
+    "contactEmail": "store@example.com",
+    "phone": "+1234567890",
+    "description": "A test store for electronics"
+}
+
+###
+
+### Step 4: Get User's Stores
+GET http://localhost:8080/api/store/Stores
+Authorization: Bearer {{ACCESS_TOKEN}}
+
+### Step 5: Create a Product (Replace STORE_ID with actual store ID from previous response)
+POST http://localhost:8080/api/product/STORE_ID/create
+Content-Type: application/json
+Authorization: Bearer {{ACCESS_TOKEN}}
+
+{
+    "sku": "TEST001",
+    "name": "Test Product",
+    "slug": "test-product",
+    "shortDescription": "A test product",
+    "description": "Detailed description of test product",
+    "price": 99.99,
+    "cost": 50.00,
+    "category": "ELECTRONICS",
+    "status": "DRAFT",
+    "weight": 1.5,
+    "length": 10.0,
+    "width": 5.0,
+    "height": 3.0,
+    "images": []
+}
+
+###
+
+### Step 6: Get Products from Store
+GET http://localhost:8080/api/product/STORE_ID/products
+
+### Step 7: Test Token Refresh (Replace with refreshToken from register/login response)
+POST http://localhost:8080/Auth/refresh
+Content-Type: application/json
+
+{
+    "refreshToken": "YOUR_REFRESH_TOKEN_HERE"
+}

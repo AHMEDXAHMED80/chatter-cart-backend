@@ -1,5 +1,4 @@
 package dev.ahmed.nanoerp.constants;
-
 /**
  * Contains all API endpoint constants used throughout the application.
  * This centralized approach makes it easier to maintain and update API routes.
@@ -33,4 +32,23 @@ public final class ApiConstants {
     public static final String PRODUCT_CREATE = "{storeId}/create";
     public static final String PRODUCT_EDIT = "{storeId}/edit/{productId}";
     public static final String PRODUCT_DELETE = "{storeId}/delete/{productId}";
+
+    // Cart endpoints 
+    public static final String CART_BASE = "api/cart";
+    public static final String CART_VIEW = "view";
+    public static final String CART_ADD_ITEM = "{cartId}/add";
+    public static final String CART_REMOVE_ITEM = "{cartId}/remove/{cartItemId}";
+    public static final String CART_UPDATE_ITEM = "{cartId}/update/{cartItemId}";
+    public static final String CART_ITEM_TOTAL = "{cartId}/total/{cartItemsId}";
+    public static final String CART_CLEAR = "clear";
+
+    // Order endpoints
+    public static final String ORDER_BASE = "api/order";
+    public static final String ORDER_CREATE = "create/{orderItemsId}"; // POST
+    public static final String ORDER_BUYER_LIST = "buyer"; // GET (current user)
+    public static final String ORDER_SELLER_STORE_LIST = "seller/store/{storeId}"; // GET
+    public static final String ORDER_ITEMS = "{orderId}/items"; // GET
+    public static final String ORDER_UPDATE_STATUS = "{orderId}/status"; // PUT/PATCH
+    public static final String ORDER_CANCEL = "{orderId}/cancel"; // POST/DELETE
+    public static final String ORDER_VIEW = "{orderId}/order";
 }

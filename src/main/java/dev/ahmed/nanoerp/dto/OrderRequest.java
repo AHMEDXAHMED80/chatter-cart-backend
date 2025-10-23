@@ -1,12 +1,12 @@
 package dev.ahmed.nanoerp.dto;
 
 import java.util.List;
-
 public class OrderRequest {
 	private Long storeId;
 	private Long sellerId;
 	private Long buyerId;
 	private List<Long> cartItemIds;
+	private String status;
 
 	public Long getStoreId() {
 		return storeId;
@@ -38,5 +38,13 @@ public class OrderRequest {
 
 	public void setCartItemIds(List<Long> cartItemIds) {
 		this.cartItemIds = cartItemIds;
+	}
+
+	public String getStatus() {
+		return status;
+	}
+
+	public void setStatus(String status) {
+		this.status = status;
 	}
 }

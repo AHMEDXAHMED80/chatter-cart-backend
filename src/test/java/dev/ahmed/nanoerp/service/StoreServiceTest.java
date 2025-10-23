@@ -38,6 +38,8 @@ class StoreServiceTest {
 		MockitoAnnotations.openMocks(this);
 			// Mock Authentication and SecurityContext for getCurrentUser()
 			Authentication authentication = mock(Authentication.class);
+			when(authentication.isAuthenticated()).thenReturn(true);
+			when(authentication.getPrincipal()).thenReturn(1L);
 			when(authentication.getName()).thenReturn("1"); // Return user ID as string
 			SecurityContext securityContext = mock(SecurityContext.class);
 			when(securityContext.getAuthentication()).thenReturn(authentication);

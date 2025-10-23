@@ -9,6 +9,8 @@ import dev.ahmed.nanoerp.dto.AuthResponse;
 import dev.ahmed.nanoerp.dto.LoginRequest;
 import dev.ahmed.nanoerp.dto.RegisterRequest;
 import dev.ahmed.nanoerp.service.AuthService;
+import dev.ahmed.nanoerp.service.CartService;
+
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.http.ResponseEntity;
 import jakarta.validation.Valid;
@@ -17,19 +19,21 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping(AUTH_BASE)
 public class AuthController {
+
+    private final CartService cartService;
     
     private final AuthService authServices;
 
-    public AuthController(AuthService authServices){
+    public AuthController(AuthService authServices, CartService cartService){
         this.authServices = authServices;
+        this.cartService = cartService;
     }
     
 
     @PostMapping(AUTH_REGISTER)
     public ResponseEntity <AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
-        
         AuthResponse user = authServices.register(request);
-
+        cartService.createDefaultCart(user.getUser().getId());
         return ResponseEntity.ok(user);
     }
 

@@ -11,5 +11,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findByBuyerId(Long buyerId);
     Optional<Order> findByIdAndSellerIdAndStoreId(Long orderId, Long sellerId, Long storeId);
     List<Order> findBySellerIdAndStoreIdOrderByCreatedAtAsc(Long sellerId, Long storeId);
+    
+    Optional<Order> findByIdAndSellerId(Long orderId, long sellerId);
+    
 
 }

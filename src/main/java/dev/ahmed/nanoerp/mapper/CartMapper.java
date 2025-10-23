@@ -14,6 +14,7 @@ public class CartMapper {
 
         r.setId(c.getId());
         r.setOwnerId(c.getOwner().getId());
+        r.setTotalAmount(c.getTotalAmount());
 
         if (c.getItems() != null) {
             List<CartItemsResponse> cartItemsResponses = 

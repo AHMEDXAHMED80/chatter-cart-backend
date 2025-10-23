@@ -14,9 +14,10 @@ public class OrderMapper {
         r.setStoreId(o.getStore().getId());
         r.setCreatedAt(o.getCreatedAt());
         r.setTotalAmount(o.getTotalAmount());
+        r.setStatus(o.getStatus().name());
         r.setItems(
-            o.getOrderiItems().stream()
-                .map(CartItemsMapper::toResponse).collect(Collectors.toSet())
+            o.getOrderItems().stream()
+                .map(OrderItemsMapper::toResponse).collect(Collectors.toSet())
         );
 
         return r;

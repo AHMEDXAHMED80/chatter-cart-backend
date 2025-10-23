@@ -16,6 +16,7 @@ import dev.ahmed.nanoerp.model.Product;
 import dev.ahmed.nanoerp.repository.CartItemsRepository;
 import dev.ahmed.nanoerp.repository.CartRepository;
 import dev.ahmed.nanoerp.repository.ProductsRepository;
+import dev.ahmed.nanoerp.repository.UserRepository;
 
 
 @Service
@@ -26,40 +27,54 @@ public class CartService {
     private final CartRepository cartRepository;
     private final CartItemsRepository cartItemsRepository;
     private final ProductsRepository productsRepository;
+    private final UserRepository userRepository;
     
-    public CartService(CartRepository cartRepository, StoreService storeService, CartItemsRepository cartItemsRepository, ProductsRepository productsRepository) {
+    public CartService(CartRepository cartRepository, StoreService storeService, CartItemsRepository cartItemsRepository, ProductsRepository productsRepository, UserRepository userRepository) {
         this.cartRepository = cartRepository;
         this.storeService = storeService;
         this.cartItemsRepository=cartItemsRepository;
         this.productsRepository = productsRepository;
+        this.userRepository=userRepository;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public CartResponse getCart() {
 
         User currentUser = storeService.getCurrentUser();
         Cart cart = cartRepository.findCartWithItemsAndProducts(currentUser.getId());
+        if (cart == null) {
+            return createDefaultCart(currentUser.getId());
+        }
         return CartMapper.toResponse(cart);
     }
 
     @Transactional
-    public CartResponse createDefaultCart(User user) {  // ✅ Fixed: "Dafult" → "Default"
+    public CartResponse createDefaultCart(Long userId) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> DomainException.notFound("User not found"));
         Cart existingCart = cartRepository.findByOwnerId(user.getId());
 
         if (existingCart != null) {
-            throw DomainException.conflict("User already has a cart");
+            return CartMapper.toResponse(existingCart);
+        }
+
+        if (user.getRole() != User.Role.BUYER) {
+            return null;
         }
 
         Cart cart = new Cart();
         cart.setOwner(user);
-        cart = cartRepository.save(cart);  // ✅ Fixed: Added space around =
-
-        return CartMapper.toResponse(cart);
+        cart.setTotalAmount(BigDecimal.ZERO);
+        Cart savedCart = cartRepository.save(cart);
+        user.setCart(savedCart);
+        userRepository.save(user);
+        return CartMapper.toResponse(savedCart);
     }
 
     @Transactional(readOnly = true)
     public BigDecimal getCartTotal(Long cartId, List <Long> cartItemsId){
-        return cartRepository.getCartTotalForItems(cartId, cartItemsId);
+        BigDecimal total = cartRepository.getCartTotalForItems(cartId, cartItemsId);
+        return total != null ? total : BigDecimal.ZERO;
     }
 
     @Transactional
@@ -113,3 +128,6 @@ public class CartService {
 
 
 }
+
+
+

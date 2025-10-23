@@ -1,9 +1,9 @@
 package dev.ahmed.nanoerp.service;
 
 import org.springframework.stereotype.Service;
-import org.springframework.security.core.context.SecurityContextHolder;
-// ...existing code...
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import dev.ahmed.nanoerp.dto.StoreRequest;
 import dev.ahmed.nanoerp.dto.StoreResponse;
 import dev.ahmed.nanoerp.exception.DomainException;
@@ -29,14 +29,38 @@ public class StoreService {
 
     public User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String userIdStr = authentication.getName();
-        try {
-            Long userId = Long.parseLong(userIdStr);
-            return userRepository.findById(userId)
-                .orElseThrow(() -> dev.ahmed.nanoerp.exception.DomainException.notFound("User not found"));
-        } catch (NumberFormatException e) {
-            throw dev.ahmed.nanoerp.exception.DomainException.business("Invalid user id in authentication principal");
+        if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
+            throw DomainException.unauthorized("User is not authenticated");
         }
+
+        Object principal = authentication.getPrincipal();
+        Long userId = null;
+        if (principal instanceof User userPrincipal) {
+            userId = userPrincipal.getId();
+        } else if (principal instanceof Long id) {
+            userId = id;
+        } else if (principal != null) {
+            try {
+                userId = Long.parseLong(principal.toString());
+            } catch (NumberFormatException ignored) {
+                // Fall through to try authentication name below
+            }
+        }
+
+        if (userId == null) {
+            String name = authentication.getName();
+            if (name == null) {
+                throw DomainException.unauthorized("User is not authenticated");
+            }
+            try {
+                userId = Long.parseLong(name);
+            } catch (NumberFormatException e) {
+                throw DomainException.unauthorized("User is not authenticated");
+            }
+        }
+
+        return userRepository.findById(userId)
+            .orElseThrow(() -> DomainException.notFound("User not found"));
     }
 
     public StoreResponse createStore(StoreRequest request) {

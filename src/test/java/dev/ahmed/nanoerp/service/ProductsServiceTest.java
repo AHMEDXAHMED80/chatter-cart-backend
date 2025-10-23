@@ -124,23 +124,22 @@ class ProductsServiceTest {
 
     @Test
     void testEditProduct_success() {
-        Product product = new Product();
-        product.setId(1L);
-        product.setName("Old Name");
-        // Set category to avoid NullPointerException
-        Store store = mock(Store.class);
-        User owner = mock(User.class);
-        when(store.getOwner()).thenReturn(owner);
-        when(productsRepository.findById(1L)).thenReturn(Optional.of(product));
-        when(storeRepository.findById(1L)).thenReturn(Optional.of(store));
-        when(storeService.getCurrentUser()).thenReturn(owner);
-        when(storeService.getCurrentUser()).thenReturn(owner);
-        ProductRequest req = new ProductRequest();
-        req.setName("Updated Name");
-        when(productsRepository.save(any(Product.class))).thenAnswer(inv -> inv.getArgument(0));
-        ProductResponse resp = productsService.editProduct(1L, 1L, req);
-        assertNotNull(resp);
-        assertEquals("Updated Name", resp.getName());
+    Product product = new Product();
+    product.setId(1L);
+    product.setName("Old Name");
+    product.setCategory(Product.Category.ELECTRONICS);
+    Store store = mock(Store.class);
+    User owner = mock(User.class);
+    when(store.getOwner()).thenReturn(owner);
+    when(productsRepository.findByIdAndStoreIdAndOwnerId(1L, 1L, owner.getId())).thenReturn(Optional.of(product));
+    when(storeRepository.findById(1L)).thenReturn(Optional.of(store));
+    when(storeService.getCurrentUser()).thenReturn(owner);
+    ProductRequest req = new ProductRequest();
+    req.setName("Updated Name");
+    when(productsRepository.save(any(Product.class))).thenAnswer(inv -> inv.getArgument(0));
+    ProductResponse resp = productsService.editProduct(1L, 1L, req);
+    assertNotNull(resp);
+    assertEquals("Updated Name", resp.getName());
     }
 
     @Test

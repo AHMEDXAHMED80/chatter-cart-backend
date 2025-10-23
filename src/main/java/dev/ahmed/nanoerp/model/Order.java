@@ -4,6 +4,10 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -21,6 +25,17 @@ public class Order {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private OrderStatus status;
+
+    public enum OrderStatus {
+        PENDING,
+        PAID,
+        SHIPPED,
+        COMPLETED,
+        CANCELLED
+    }
     @ManyToOne
     @JoinColumn(name = "buyer_id", foreignKey = @ForeignKey(name="BUYER_OREDER_FK"))
     private User buyer;
@@ -30,8 +45,8 @@ public class Order {
     @ManyToOne
     @JoinColumn(name = "store_id", foreignKey = @ForeignKey(name="STORE_ORDER_FK"))
     private Store store;
-    @OneToMany(mappedBy = "order")
-    private List<CartItems> orderiItems;
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<OrderItems> orderItems;
     private BigDecimal totalAmount;
     private Instant createdAt;
     private Instant updatedAt;
@@ -79,12 +94,12 @@ public class Order {
         this.store = store;
     }
 
-    public List<CartItems> getOrderiItems() {
-        return orderiItems;
+    public List<OrderItems> getOrderItems() {
+        return orderItems;
     }
 
-    public void setOrderiItems(List<CartItems> orderiItems) {
-        this.orderiItems = orderiItems;
+    public void setOrderItems(List<OrderItems> orderItems) {
+        this.orderItems = orderItems;
     }
 
     public BigDecimal getTotalAmount() {
@@ -93,6 +108,14 @@ public class Order {
 
     public void setTotalAmount(BigDecimal totalAmount) {
         this.totalAmount = totalAmount;
+    }
+
+    public OrderStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(OrderStatus status) {
+        this.status = status;
     }
 
     public Instant getCreatedAt() {

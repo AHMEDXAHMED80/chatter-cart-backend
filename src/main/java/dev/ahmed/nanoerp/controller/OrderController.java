@@ -1,9 +1,12 @@
 package dev.ahmed.nanoerp.controller;
 import static dev.ahmed.nanoerp.constants.ApiConstants.*;
 import java.util.List;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
+import com.stripe.exception.StripeException;
 import org.springframework.http.ResponseEntity;
 import dev.ahmed.nanoerp.dto.OrderResponse;
+import dev.ahmed.nanoerp.dto.OrdersAndCheckoutResponse;
 import dev.ahmed.nanoerp.dto.OrderItemsResponse;
 import dev.ahmed.nanoerp.dto.OrderRequest;
 import dev.ahmed.nanoerp.service.OrderService;
@@ -37,8 +40,8 @@ public class OrderController {
     }
 
     @PostMapping(ORDER_CREATE)
-    public ResponseEntity<List<OrderResponse>> createOrder(@RequestBody List<Long> orderItemsId) {
-        List<OrderResponse> orders = orderService.MakeOrder(orderItemsId);
+    public ResponseEntity<OrdersAndCheckoutResponse> createOrder(@RequestBody @Valid OrderRequest request) throws StripeException {
+        OrdersAndCheckoutResponse orders = orderService.createOrder(request);
         return ResponseEntity.ok(orders);
     }
 

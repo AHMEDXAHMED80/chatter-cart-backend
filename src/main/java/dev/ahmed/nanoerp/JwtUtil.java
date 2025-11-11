@@ -32,14 +32,16 @@ public class JwtUtil {
         // Example: export JWT_SECRET_B64 as a Base64 string (at least 256-bit for HS256)
         String b64 = System.getenv("JWT_SECRET_B64");
         if (b64 == null || b64.isEmpty()) {
-            throw new IllegalStateException("JWT_SECRET_B64 env var is not set");
+            // Use default key for development (DO NOT use in production!)
+            b64 = "dGVzdC1zZWNyZXQta2V5LWZvci1qd3QtdG9rZW4tc2lnbmluZy1hbmQtdmFsaWRhdGlvbi1tdXN0LWJlLXNlY3VyZQ==";
+            System.out.println("WARNING: Using default JWT secret key. Set JWT_SECRET_B64 environment variable for production!");
         }
-            secretKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(b64));
-            parser = Jwts.parserBuilder()
-                .setSigningKey(secretKey)
-                .setAllowedClockSkewSeconds(CLOCK_SKEW_SEC)
-                .requireIssuer(ISSUER)     // optional strict c hecks
-                .build();
+        secretKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(b64));
+        parser = Jwts.parserBuilder()
+            .setSigningKey(secretKey)
+            .setAllowedClockSkewSeconds(CLOCK_SKEW_SEC)
+            .requireIssuer(ISSUER)     // optional strict c hecks
+            .build();
     }
 
     // If you prefer DI, add an overloaded constructor that takes Key

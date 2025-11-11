@@ -29,7 +29,7 @@ public class CartItems {
     @Column(name = "quantity")
     private Integer quantity;
     @ManyToOne
-    @JoinColumn(name = "Order_id", foreignKey = @ForeignKey(name="CART_ITEM_ORDER_FK"))
+    @JoinColumn(name = "order_id", foreignKey = @ForeignKey(name="CART_ITEM_ORDER_FK"))
     private Order order;
     @Column(name = "created_at")
     private Instant createdAt;

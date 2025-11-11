@@ -1,13 +1,10 @@
 package dev.ahmed.nanoerp.model;
 
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.util.List;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
 import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -18,16 +15,13 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
 
 @Entity
 @Table(name = "orders")
 public class Order {
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private Long id;
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false)
-    private OrderStatus status;
 
     public enum OrderStatus {
         PENDING,
@@ -36,31 +30,54 @@ public class Order {
         COMPLETED,
         CANCELLED
     }
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private OrderStatus status;
+
     @ManyToOne
-    @JoinColumn(name = "buyer_id", foreignKey = @ForeignKey(name="BUYER_OREDER_FK"))
+    @JoinColumn(name = "buyer_id", foreignKey = @ForeignKey(name = "BUYER_ORDER_FK"))
     private User buyer;
+
     @ManyToOne
-    @JoinColumn(name = "seller_id", foreignKey = @ForeignKey(name="SELLER_OREDER_FK"))
+    @JoinColumn(name = "seller_id", foreignKey = @ForeignKey(name = "SELLER_ORDER_FK"))
     private User seller;
+
     @ManyToOne
-    @JoinColumn(name = "store_id", foreignKey = @ForeignKey(name="STORE_ORDER_FK"))
+    @JoinColumn(name = "store_id", foreignKey = @ForeignKey(name = "STORE_ORDER_FK"))
     private Store store;
+
+    @ManyToOne
+    @JoinColumn(name = "checkout_id", foreignKey = @ForeignKey(name = "ORDER_CHECKOUT_FK"))
+    private Checkout checkout;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItems> orderItems;
+
+    @Column(name = "total_amount", nullable = false)
     private BigDecimal totalAmount;
+
+    @Column(name = "created_at", updatable = false)
     private Instant createdAt;
+
+    @Column(name = "updated_at")
     private Instant updatedAt;
 
-        @PrePersist
-        public void createdAt(){
-         createdAt = Instant.now();
-            updatedAt = createdAt;  
-        }
+    @PrePersist
+    public void createdAt() {
+        Instant now = Instant.now();
+        createdAt = now;
+        updatedAt = now;
+    }
 
-        @PreUpdate
-            public void updatedAt(){
-            updatedAt =Instant.now();
-        }
+    @PreUpdate
+    public void updatedAt() {
+        updatedAt = Instant.now();
+    }
 
     public Long getId() {
         return id;
@@ -68,6 +85,14 @@ public class Order {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public OrderStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(OrderStatus status) {
+        this.status = status;
     }
 
     public User getBuyer() {
@@ -94,6 +119,14 @@ public class Order {
         this.store = store;
     }
 
+    public Checkout getCheckout() {
+        return checkout;
+    }
+
+    public void setCheckout(Checkout checkout) {
+        this.checkout = checkout;
+    }
+
     public List<OrderItems> getOrderItems() {
         return orderItems;
     }
@@ -108,14 +141,6 @@ public class Order {
 
     public void setTotalAmount(BigDecimal totalAmount) {
         this.totalAmount = totalAmount;
-    }
-
-    public OrderStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(OrderStatus status) {
-        this.status = status;
     }
 
     public Instant getCreatedAt() {

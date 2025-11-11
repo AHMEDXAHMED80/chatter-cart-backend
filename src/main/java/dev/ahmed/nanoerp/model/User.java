@@ -45,10 +45,10 @@ public class User {
     @Past
     private LocalDate birthdate;
 
-    @ManyToMany(mappedBy = "buyer")
+    @OneToMany(mappedBy = "buyer", fetch = FetchType.LAZY)
     private Set<Order> buyerOrders = new HashSet<>();
     
-    @ManyToMany(mappedBy = "seller")
+    @OneToMany(mappedBy = "seller", fetch = FetchType.LAZY)
     private Set<Order> sellerOrders = new HashSet<>();
 
     private boolean isActive=true;

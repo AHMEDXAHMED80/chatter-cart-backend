@@ -1,4 +1,6 @@
 ### Test ChatterCart API Endpoints
+@ACCESS_TOKEN = your_access_token_here
+
 ### Step 1: Register a new user
 POST http://localhost:8080/Auth/Register
 Content-Type: application/json
